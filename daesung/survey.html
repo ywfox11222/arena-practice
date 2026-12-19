@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대성정밀 업무 에이전트 과정 사전 진단</title>
+<style>
+  :root { --ink:#1f2933; --sub:#52606d; --line:#d9e2ec; --bg:#f5f7fa; --accent:#1d4ed8; --warn:#b42318; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  main { max-width:720px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:24px; margin:0 0 8px; }
+  .intro { color:var(--sub); margin:0 0 24px; }
+  section { background:#fff; border:1px solid var(--line); border-radius:10px; padding:20px; margin-bottom:16px; }
+  h2 { font-size:17px; margin:0 0 12px; }
+  .q { margin:0 0 18px; }
+  .q:last-child { margin-bottom:0; }
+  .label { font-weight:600; display:block; margin-bottom:6px; }
+  .req { color:var(--warn); }
+  .hint { color:var(--sub); font-size:13px; display:block; margin-bottom:6px; }
+  .opts label { display:block; padding:6px 10px; border:1px solid var(--line); border-radius:6px; margin-bottom:6px; cursor:pointer; }
+  .opts label:hover { border-color:var(--accent); }
+  input[type=text], input[type=number], textarea { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+  textarea { min-height:70px; }
+  .hidden { display:none; }
+  .err { outline:2px solid var(--warn); outline-offset:4px; border-radius:6px; }
+  button { font:inherit; padding:10px 18px; border-radius:8px; border:none; background:var(--accent); color:#fff; cursor:pointer; margin-right:8px; }
+  button.secondary { background:#fff; color:var(--accent); border:1px solid var(--accent); }
+  #msg { color:var(--warn); margin-top:10px; }
+  #result { white-space:pre-wrap; background:#f0f4f8; border-radius:8px; padding:14px; font-size:14px; }
+  .note { font-size:13px; color:var(--sub); }
+</style>
+</head>
+<body>
+<main>
+  <h1>업무 에이전트 과정 사전 진단</h1>
+  <p class="intro">
+    구매팀과 품질팀 여러분이 6주 동안 자기 업무에 쓸 AI 에이전트를 직접 만드는 과정을 준비하고 있습니다.
+    여러분의 실제 업무에 맞춰 과정을 짜기 위한 설문이며, <b>약 10분</b> 걸립니다.
+    이름은 묻지 않습니다. 정답은 없으니 대략적인 숫자로 답해 주세요.
+  </p>
+
+  <form id="f" novalidate>
+    <section>
+      <h2>1. 기본 정보</h2>
+      <div class="q" data-required="team">
+        <span class="label">소속 팀 <span class="req">*</span></span>
+        <div class="opts">
+          <label><input type="radio" name="team" value="구매팀"> 구매팀</label>
+          <label><input type="radio" name="team" value="품질팀"> 품질팀</label>
+        </div>
+      </div>
+      <div class="q" data-required="years">
+        <span class="label">지금 업무를 맡은 기간 <span class="req">*</span></span>
+        <div class="opts">
+          <label><input type="radio" name="years" value="1년 미만"> 1년 미만</label>
+          <label><input type="radio" name="years" value="1~3년"> 1~3년</label>
+          <label><input type="radio" name="years" value="3~10년"> 3~10년</label>
+          <label><input type="radio" name="years" value="10년 이상"> 10년 이상</label>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-buy" class="hidden">
+      <h2>2. 구매팀 업무: 발주서와 납품 명세 대조</h2>
+      <div class="q">
+        <span class="label">한 주에 대조하는 건수는 대략 몇 건입니까?</span>
+        <input type="number" name="buy_count" min="0" placeholder="예: 20">
+      </div>
+      <div class="q">
+        <span class="label">한 건 대조하는 데 대략 몇 분 걸립니까?</span>
+        <input type="number" name="buy_minutes" min="0" placeholder="분 단위">
+      </div>
+      <div class="q">
+        <span class="label">두 문서는 주로 어떤 형태로 받습니까? (여러 개 선택)</span>
+        <div class="opts">
+          <label><input type="checkbox" name="buy_format" value="종이"> 종이</label>
+          <label><input type="checkbox" name="buy_format" value="스캔 이미지나 PDF"> 스캔 이미지나 PDF</label>
+          <label><input type="checkbox" name="buy_format" value="엑셀"> 엑셀</label>
+          <label><input type="checkbox" name="buy_format" value="ERP 등 사내 시스템 화면"> ERP 등 사내 시스템 화면</label>
+          <label><input type="checkbox" name="buy_format" value="메일 본문"> 메일 본문</label>
+        </div>
+      </div>
+      <div class="q">
+        <span class="label">대조에서 가장 시간이 걸리거나 자주 틀리는 부분은 무엇입니까?</span>
+        <span class="hint">예: 품목 코드가 공급사마다 달라서 맞춰 보는 일</span>
+        <textarea name="buy_pain"></textarea>
+      </div>
+    </section>
+
+    <section id="sec-qa" class="hidden">
+      <h2>2. 품질팀 업무: 불량 보고서 작성</h2>
+      <div class="q">
+        <span class="label">한 달에 쓰는 불량 보고서는 대략 몇 건입니까?</span>
+        <input type="number" name="qa_count" min="0" placeholder="예: 8">
+      </div>
+      <div class="q">
+        <span class="label">한 건 쓰는 데 대략 몇 시간 걸립니까?</span>
+        <input type="number" name="qa_hours" min="0" step="0.5" placeholder="시간 단위, 예: 1.5">
+      </div>
+      <div class="q">
+        <span class="label">보고서 양식은 어떻습니까?</span>
+        <div class="opts">
+          <label><input type="radio" name="qa_form" value="사내 양식 하나"> 사내 양식 하나로 통일</label>
+          <label><input type="radio" name="qa_form" value="고객사별 양식"> 고객사마다 양식이 다름</label>
+          <label><input type="radio" name="qa_form" value="둘 다"> 사내 양식과 고객사 양식 둘 다</label>
+          <label><input type="radio" name="qa_form" value="모름"> 잘 모르겠음</label>
+        </div>
+      </div>
+      <div class="q">
+        <span class="label">보고서를 쓸 때 가장 시간이 걸리는 부분은 무엇입니까?</span>
+        <span class="hint">예: 현장 메모를 문장으로 옮기는 일, 과거 비슷한 사례 찾기</span>
+        <textarea name="qa_pain"></textarea>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. AI 사용 경험</h2>
+      <div class="q" data-required="ai_level">
+        <span class="label">지금 내 상태와 가장 가까운 것은? <span class="req">*</span></span>
+        <div class="opts">
+          <label><input type="radio" name="ai_level" value="A. 써 본 적 없음"> 업무에 AI를 써 본 적 없다</label>
+          <label><input type="radio" name="ai_level" value="B. 가끔 질문"> 가끔 궁금한 것을 물어본다</label>
+          <label><input type="radio" name="ai_level" value="C. 업무 문서에 자주 사용"> 메일이나 문서 초안에 자주 쓴다</label>
+          <label><input type="radio" name="ai_level" value="D. 반복 업무용 지시문을 만들어 씀"> 반복 업무에 쓰는 지시문이나 설정을 만들어 두고 쓴다</label>
+        </div>
+      </div>
+      <div class="q">
+        <span class="label">써 본 AI 도구가 있다면 적어 주세요.</span>
+        <input type="text" name="ai_tools" placeholder="없으면 비워 두세요">
+      </div>
+    </section>
+
+    <section>
+      <h2>4. 보안과 자료</h2>
+      <div class="q" data-required="sec_rule">
+        <span class="label">회사에 AI 도구 사용 규정이 있는지 알고 있습니까? <span class="req">*</span></span>
+        <div class="opts">
+          <label><input type="radio" name="sec_rule" value="있고 내용을 안다"> 있고, 내용을 안다</label>
+          <label><input type="radio" name="sec_rule" value="있다고 들었지만 내용은 모른다"> 있다고 들었지만 내용은 모른다</label>
+          <label><input type="radio" name="sec_rule" value="없는 것 같다"> 없는 것 같다</label>
+          <label><input type="radio" name="sec_rule" value="모른다"> 모른다</label>
+        </div>
+      </div>
+      <div class="q">
+        <span class="label">업무 자료 중 AI에 넣으면 안 된다고 생각하는 것이 있습니까?</span>
+        <span class="hint">예: 단가, 공급사 정보, 고객사 도면</span>
+        <textarea name="sec_data"></textarea>
+      </div>
+    </section>
+
+    <section>
+      <h2>5. 시간과 기대</h2>
+      <div class="q" data-required="time">
+        <span class="label">이 과정에 한 주에 쓸 수 있는 시간은? <span class="req">*</span></span>
+        <div class="opts">
+          <label><input type="radio" name="time" value="1시간 미만"> 1시간 미만</label>
+          <label><input type="radio" name="time" value="1~2시간"> 1~2시간</label>
+          <label><input type="radio" name="time" value="2~3시간"> 2~3시간</label>
+          <label><input type="radio" name="time" value="3시간 이상"> 3시간 이상</label>
+        </div>
+      </div>
+      <div class="q">
+        <span class="label">피해야 할 바쁜 요일이나 시기가 있습니까?</span>
+        <input type="text" name="busy" placeholder="예: 월말 결산 주, 월요일 오전">
+      </div>
+      <div class="q">
+        <span class="label">AI가 대신해 주면 가장 좋겠다고 생각하는 업무 하나는?</span>
+        <textarea name="wish"></textarea>
+      </div>
+      <div class="q">
+        <span class="label">이 과정에서 걱정되는 점이 있다면?</span>
+        <textarea name="worry"></textarea>
+      </div>
+    </section>
+
+    <button type="submit">응답 정리하기</button>
+    <div id="msg"></div>
+  </form>
+
+  <section id="out" class="hidden">
+    <h2>응답이 정리되었습니다</h2>
+    <p class="note">이 페이지는 응답을 어디에도 자동으로 보내지 않습니다. 아래 버튼으로 복사하거나 파일로 저장해서, 안내받은 담당자에게 메일로 보내 주세요.</p>
+    <div id="result"></div>
+    <p>
+      <button type="button" id="copy">복사하기</button>
+      <button type="button" class="secondary" id="save">파일로 저장</button>
+      <button type="button" class="secondary" id="back">수정하기</button>
+    </p>
+    <div id="copied" class="note"></div>
+  </section>
+</main>
+
+<script>
+  const form = document.getElementById('f');
+  const secBuy = document.getElementById('sec-buy');
+  const secQa = document.getElementById('sec-qa');
+
+  form.addEventListener('change', (e) => {
+    if (e.target.name === 'team') {
+      secBuy.classList.toggle('hidden', e.target.value !== '구매팀');
+      secQa.classList.toggle('hidden', e.target.value !== '품질팀');
+    }
+    const q = e.target.closest('.q');
+    if (q) q.classList.remove('err');
+  });
+
+  const labels = {
+    team:'소속 팀', years:'업무 기간',
+    buy_count:'주당 대조 건수', buy_minutes:'1건 대조 시간(분)', buy_format:'문서 형태', buy_pain:'대조에서 어려운 점',
+    qa_count:'월 불량 보고서 건수', qa_hours:'1건 작성 시간(시간)', qa_form:'보고서 양식', qa_pain:'작성에서 어려운 점',
+    ai_level:'AI 사용 수준', ai_tools:'써 본 AI 도구',
+    sec_rule:'AI 사용 규정 인지', sec_data:'넣으면 안 되는 자료',
+    time:'주당 투입 가능 시간', busy:'피해야 할 시기', wish:'AI가 대신했으면 하는 업무', worry:'걱정되는 점'
+  };
+
+  function collect() {
+    const data = new FormData(form);
+    const team = data.get('team');
+    const skip = team === '구매팀' ? 'qa_' : 'buy_';
+    const lines = ['[대성정밀 사전 진단 응답]', '작성일: ' + new Date().toLocaleDateString('ko-KR'), ''];
+    for (const key of Object.keys(labels)) {
+      if (key.startsWith(skip)) continue;
+      const v = data.getAll(key).filter(x => String(x).trim() !== '').join(', ');
+      lines.push(labels[key] + ': ' + (v || '(응답 없음)'));
+    }
+    return lines.join('\n');
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let firstMissing = null;
+    document.querySelectorAll('[data-required]').forEach(q => {
+      const name = q.dataset.required;
+      const ok = form.querySelector('input[name="' + name + '"]:checked');
+      q.classList.toggle('err', !ok);
+      if (!ok && !firstMissing) firstMissing = q;
+    });
+    const msg = document.getElementById('msg');
+    if (firstMissing) {
+      msg.textContent = '* 표시한 질문에 답해 주세요.';
+      firstMissing.scrollIntoView({behavior:'smooth', block:'center'});
+      return;
+    }
+    msg.textContent = '';
+    document.getElementById('result').textContent = collect();
+    form.classList.add('hidden');
+    document.getElementById('out').classList.remove('hidden');
+    window.scrollTo(0, 0);
+  });
+
+  document.getElementById('copy').addEventListener('click', async () => {
+    const text = document.getElementById('result').textContent;
+    const note = document.getElementById('copied');
+    try {
+      await navigator.clipboard.writeText(text);
+      note.textContent = '복사되었습니다. 메일 본문에 붙여 넣어 주세요.';
+    } catch (err) {
+      note.textContent = '자동 복사가 막혀 있습니다. 위 글을 마우스로 선택해서 복사해 주세요.';
+    }
+  });
+
+  document.getElementById('save').addEventListener('click', () => {
+    const text = document.getElementById('result').textContent;
+    const blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '대성정밀_사전진단_응답.txt';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById('back').addEventListener('click', () => {
+    document.getElementById('out').classList.add('hidden');
+    form.classList.remove('hidden');
+  });
+</script>
+</body>
+</html>
